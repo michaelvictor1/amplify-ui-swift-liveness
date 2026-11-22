@@ -98,22 +98,18 @@ class LivenessCaptureSession {
         outputSampleBufferCapturer?.previewFrameHandler.value = nil
     }
 
+    /// Stops on `configurationQueue`, never the caller. `startRunning` already uses that
+    /// queue; tearing down on main blocks the UI for ~10s inside `removeInput`.
     func stopRunning() {
         guard let session = captureSession else { return }
-        defer {
-            captureSession = nil
-        }
-
-        if session.isRunning {
-            session.stopRunning()
-        }
-
-        for input in session.inputs {
-            session.removeInput(input)
-        }
-        
-        for output in session.outputs {
-            session.removeOutput(output)
+        captureSession = nil
+        let queue = configurationQueue
+        queue.async {
+            if session.isRunning {
+                session.stopRunning()
+            }
+            session.inputs.forEach { session.removeInput($0) }
+            session.outputs.forEach { session.removeOutput($0) }
         }
     }
 
