@@ -6,17 +6,16 @@
 //
 
 import SwiftUI
-import UIKit
 
-/// Same height as Create Account, a little wider: 140×10, fully rounded.
-/// Light track is brand.100, dark track is brand.700, fill is brand primary.
+/// Matches the light Create Account progress bar on the white camera surround, at 140×10.
 struct ProgressBarView: View {
-    @Environment(\.faceLivenessDetectorTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let percentage: Double
 
     private let trackWidth: CGFloat = 140
-    private let trackHeight: CGFloat = 10
+    private let trackHeight: CGFloat = 10 // STEP_PROGRESS_TRACK_HEIGHT
+    private let fillColor = Color.hex("#101828") // text.primary (gray.900)
+    private let trackColor = Color.hex("#E4E7EC") // bg.quaternary (gray.200)
 
     var body: some View {
         ZStack(alignment: .leading) {
@@ -24,7 +23,7 @@ struct ProgressBarView: View {
                 .fill(trackColor)
                 .frame(width: trackWidth, height: trackHeight)
             Capsule()
-                .fill(theme.colors.primary)
+                .fill(fillColor)
                 .frame(width: trackWidth * clamped, height: trackHeight)
                 .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: percentage)
         }
@@ -34,13 +33,5 @@ struct ProgressBarView: View {
 
     private var clamped: CGFloat {
         CGFloat(min(max(percentage, 0), 1))
-    }
-
-    private var trackColor: Color {
-        Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor.hex("#001258")
-                : UIColor.hex("#E2E7F7")
-        })
     }
 }
